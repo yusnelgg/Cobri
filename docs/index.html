@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobri — API Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #22223a;
+    --border: #2a2a40;
+    --text: #e0e0e0;
+    --muted: #888;
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+  }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 280px; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 24px 0; position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto;
+  }
+  .sidebar .logo { font-size: 22px; font-weight: 700; padding: 0 24px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .sidebar .logo span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sidebar nav a {
+    display: block; padding: 8px 24px; color: var(--muted); text-decoration: none;
+    font-size: 14px; transition: all 0.15s; border-left: 2px solid transparent;
+  }
+  .sidebar nav a:hover, .sidebar nav a.active { color: var(--text); background: var(--surface2); border-left-color: var(--accent); }
+  .sidebar nav .label { padding: 16px 24px 4px; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+  .content { margin-left: 280px; flex: 1; max-width: 900px; padding: 48px 64px; }
+  h1 { font-size: 32px; margin-bottom: 8px; }
+  h2 { font-size: 24px; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 18px; margin: 32px 0 12px; color: var(--accent2); }
+  p { margin-bottom: 16px; color: #ccc; }
+  code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
+  .inline { background: var(--surface2); padding: 2px 6px; border-radius: 4px; color: var(--accent); }
+  .endpoint {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    margin: 24px 0; overflow: hidden;
+  }
+  .endpoint-head {
+    display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+    border-bottom: 1px solid var(--border); font-family: 'SF Mono', monospace;
+  }
+  .method {
+    display: inline-block; padding: 2px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+  }
+  .method.get { background: #1e3a5f; color: #60a5fa; }
+  .method.post { background: #14532d; color: #4ade80; }
+  .method.put { background: #5b3a1e; color: #fbbf24; }
+  .method.delete { background: #5c1e1e; color: #f87171; }
+  .path { font-size: 14px; color: #ccc; }
+  .endpoint-body { padding: 20px; }
+  .endpoint-body h4 { font-size: 13px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .endpoint-body pre {
+    background: #0a0a14; border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; margin-bottom: 16px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }
+  th, td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+  td { color: #ccc; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .tag.required { background: #3b0a0a; color: var(--red); }
+  .tag.optional { background: #1a2e1a; color: var(--green); }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--surface2); color: var(--muted); margin: 0 4px; }
+  .badge.auth { background: #1e293b; color: #60a5fa; }
+  .badge.public { background: #14532d; color: #4ade80; }
+  ul { margin: 8px 0 16px 20px; color: #ccc; }
+  ul li { margin-bottom: 4px; }
+  .arch-diagram {
+    background: #0a0a14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 32px; margin: 24px 0; font-family: 'SF Mono', monospace; font-size: 13px;
+    line-height: 2; text-align: center;
+  }
+  .arch-diagram .box {
+    display: inline-block; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 16px; margin: 4px;
+  }
+  .arch-diagram .box.accent { border-color: var(--accent); }
+  .arch-diagram .arrow { color: var(--muted); }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .content { margin-left: 0; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><span>Cobri</span></div>
+    <nav>
+      <div class="label">Getting Started</div>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#authentication">Authentication</a>
+      <div class="label">API Reference</div>
+      <a href="#health">Health</a>
+      <a href="#auth">Auth</a>
+      <a href="#wallets">Wallets</a>
+      <a href="#payments">Payments</a>
+      <div class="label">Guides</div>
+      <a href="#webhooks">Webhooks</a>
+      <a href="#tiers">Tiers & Limits</a>
+      <a href="#errors">Error Handling</a>
+      <a href="#checkout">Checkout Page</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <h1>Cobri API Reference</h1>
+    <p>Non-custodial crypto payment gateway for LATAM merchants. Accept USDC/USDT on Solana, Polygon, BSC, Ethereum, and more — without touching your funds.</p>
+    <p>
+      <span class="badge">v1.0</span>
+      <span class="badge">REST</span>
+      <span class="badge">JSON</span>
+    </p>
+
+    <!-- Overview -->
+    <h2 id="overview">Overview</h2>
+    <p>Cobri is a <strong>non-custodial</strong> payment gateway. Merchants register their own blockchain wallet addresses. When a customer pays, Cobri detects the transaction on-chain and notifies the merchant via webhook. Cobri never holds or transfers funds — eliminating regulatory license requirements.</p>
+    <p>Base URL: <code class="inline">http://&lt;host&gt;:8080/api/v1</code></p>
+
+    <!-- Architecture -->
+    <h2 id="architecture">Architecture</h2>
+    <p>Cobri runs as three independent microservices, each in its own binary:</p>
+    <div class="arch-diagram">
+      <div class="box accent">Merchant App</div> <span class="arrow">→</span>
+      <div class="box accent">Checkout Page</div>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <div class="box">API :8080</div> <span class="arrow">⇄</span> <div class="box">PostgreSQL</div>
+      <br>
+      <span class="arrow">↓</span> <span class="arrow" style="margin-left:80px">↓</span>
+      <br>
+      <div class="box">NATS JetStream</div>
+      <br>
+      <span class="arrow">↙</span> <span class="arrow" style="margin-left:160px">↘</span>
+      <br>
+      <div class="box">Blockchain Listener</div> <div class="box" style="margin-left:40px">Webhook Dispatcher</div>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <div class="box">Solana / Polygon / BSC RPC</div>
+    </div>
+    <ul>
+      <li><strong>API</strong> — CRUD for merchants, wallets, and payment intents. Serves the checkout page.</li>
+      <li><strong>Listener</strong> — Polls blockchain RPCs for incoming transactions. Publishes events to NATS.</li>
+      <li><strong>Webhook</strong> — Subscribes to NATS, delivers signed HTTP POST callbacks to merchants.</li>
+    </ul>
+
+    <!-- Quick Start -->
+    <h2 id="quickstart">Quick Start</h2>
+    <pre># Requirements: Go 1.22+, PostgreSQL 16+, NATS with JetStream, Redis
+
+# Clone & configure
+git clone &lt;repo&gt; && cd cobri
+cp .env.example .env
+
+# Database
+createdb cobri
+psql -h localhost -U cobri -d cobri -f migrations/001_init.sql
+
+# Start NATS
+nats-server -js
+
+# Run the API
+go run ./cmd/api</pre>
+    <p>Server starts on <code class="inline">0.0.0.0:8080</code>. See the <a href="#health">health endpoint</a> to verify.</p>
+
+    <!-- Authentication -->
+    <h2 id="authentication">Authentication</h2>
+    <p>Cobri uses two authentication methods:</p>
+    <h3>JWT Bearer Token</h3>
+    <p>Used for merchant-facing API operations. Obtain a token via <code class="inline">POST /auth/register</code> or <code class="inline">POST /auth/login</code>.</p>
+    <pre>Authorization: Bearer &lt;jwt_token&gt;</pre>
+    <p>Tokens are HS256-signed, expire after 15 minutes. The JWT payload includes <code class="inline">merchant_id</code>, <code class="inline">email</code>, and <code class="inline">tier</code> for authorization.</p>
+
+    <h3>API Key</h3>
+    <p>Intended for server-to-server communication. Pass via header or query parameter:</p>
+    <pre>X-API-Key: &lt;api_key&gt;
+# or
+?api_key=&lt;api_key&gt;</pre>
+
+    <!-- API Endpoints -->
+    <h2 id="health">Health</h2>
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/health</span>
+        <span class="badge public">Public</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Returns server status. Useful for monitoring and load balancers.</p>
+        <h4>Response <code>200</code></h4>
+        <pre>{
+  "status": "ok"
+}</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/health</pre>
+      </div>
+    </div>
+
+    <!-- Auth Endpoints -->
+    <h2 id="auth">Auth</h2>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method post">POST</span>
+        <span class="path">/api/v1/auth/register</span>
+        <span class="badge public">Public</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Create a new merchant account. Starts on the <strong>Free</strong> tier (5 transactions, 1 wallet).</p>
+        <h4>Request Body</h4>
+        <table>
+          <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+          <tr><td><code>email</code></td><td>string</td><td><span class="tag required">required</span></td><td>Merchant email (used as login)</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td><span class="tag required">required</span></td><td>Minimum 8 characters</td></tr>
+        </table>
+        <h4>Response <code>201</code></h4>
+        <pre>{
+  "access_token": "eyJhbG...",
+  "refresh_token": "uuid-refresh-token",
+  "merchant": {
+    "id": "uuid",
+    "email": "merchant@example.com",
+    "name": "merchant@example.com",
+    "api_key": "uuid-api-key",
+    "tier": "free",
+    "active": true,
+    "created_at": "2026-06-30T00:00:11Z",
+    "updated_at": "2026-06-30T00:00:11Z"
+  }
+}</pre>
+        <h4>Errors</h4>
+        <table>
+          <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
+          <tr><td>400</td><td><code>invalid request body</code></td><td>Malformed JSON</td></tr>
+          <tr><td>400</td><td><code>email and password are required</code></td><td>Missing fields</td></tr>
+          <tr><td>400</td><td><code>password must be at least 8 characters</code></td><td>Short password</td></tr>
+          <tr><td>409</td><td><code>email already registered</code></td><td>Duplicate email</td></tr>
+        </table>
+        <h4>cURL</h4>
+        <pre>curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"merchant@example.com","password":"securepass123"}'</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method post">POST</span>
+        <span class="path">/api/v1/auth/login</span>
+        <span class="badge public">Public</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Authenticate and receive a JWT access token.</p>
+        <h4>Request Body</h4>
+        <table>
+          <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+          <tr><td><code>email</code></td><td>string</td><td><span class="tag required">required</span></td><td>Registered email</td></tr>
+          <tr><td><code>password</code></td><td>string</td><td><span class="tag required">required</span></td><td>Account password</td></tr>
+        </table>
+        <h4>Response <code>200</code></h4>
+        <pre>{
+  "access_token": "eyJhbG...",
+  "refresh_token": "uuid-refresh-token",
+  "merchant": { ... }
+}</pre>
+        <h4>Errors</h4>
+        <table>
+          <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
+          <tr><td>401</td><td><code>invalid credentials</code></td><td>Wrong email or password</td></tr>
+          <tr><td>403</td><td><code>account is deactivated</code></td><td>Disabled merchant</td></tr>
+        </table>
+        <h4>cURL</h4>
+        <pre>curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"merchant@example.com","password":"securepass123"}'</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/me</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Returns the authenticated merchant's profile.</p>
+        <h4>Response <code>200</code></h4>
+        <pre>{
+  "id": "uuid",
+  "email": "merchant@example.com",
+  "name": "merchant@example.com",
+  "api_key": "uuid",
+  "tier": "free",
+  "active": true,
+  "created_at": "2026-06-30T00:00:11Z",
+  "updated_at": "2026-06-30T00:00:11Z"
+}</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/me \
+  -H "Authorization: Bearer &lt;jwt_token&gt;"</pre>
+      </div>
+    </div>
+
+    <!-- Wallet Endpoints -->
+    <h2 id="wallets">Wallets</h2>
+    <p>Each merchant can register one or more blockchain wallet addresses. Wallets are where customers send payments. The blockchain listener scans these addresses for incoming transactions.</p>
+    <p><strong>Important:</strong> Cobri is non-custodial. You bring your own wallet address — Cobri never holds private keys.</p>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method post">POST</span>
+        <span class="path">/api/v1/wallets</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Register a new wallet address. Tier limits apply (see <a href="#tiers">Tiers & Limits</a>).</p>
+        <h4>Request Body</h4>
+        <table>
+          <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+          <tr><td><code>address</code></td><td>string</td><td><span class="tag required">required</span></td><td>Blockchain wallet address</td></tr>
+          <tr><td><code>chain</code></td><td>string</td><td><span class="tag required">required</span></td><td><code>solana</code>, <code>polygon</code>, <code>bsc</code>, <code>ethereum</code>, <code>base</code>, <code>tron</code></td></tr>
+          <tr><td><code>currency</code></td><td>string</td><td><span class="tag required">required</span></td><td><code>USDC</code>, <code>USDT</code>, <code>ETH</code></td></tr>
+          <tr><td><code>label</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Human-readable name (e.g. "Main USDC Wallet")</td></tr>
+        </table>
+        <h4>Response <code>201</code></h4>
+        <pre>{
+  "id": "uuid",
+  "merchant_id": "uuid",
+  "address": "8xJ4JmpPx8ZVTf6FVYSH7KjXx1jBmQcBQs9PqhXhJsXL",
+  "chain": "solana",
+  "currency": "USDC",
+  "label": "Main Wallet",
+  "active": true,
+  "created_at": "2026-06-30T00:00:11Z"
+}</pre>
+        <h4>Errors</h4>
+        <table>
+          <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
+          <tr><td>402</td><td><code>wallet limit reached...</code></td><td>Tier wallet cap exceeded</td></tr>
+          <tr><td>400</td><td><code>invalid chain</code></td><td>Unsupported blockchain</td></tr>
+          <tr><td>400</td><td><code>invalid currency</code></td><td>Unsupported currency</td></tr>
+        </table>
+        <h4>cURL</h4>
+        <pre>curl -X POST http://localhost:8080/api/v1/wallets \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer &lt;jwt_token&gt;" \
+  -d '{
+    "address": "8xJ4JmpPx8ZVTf6FVYSH7KjXx1jBmQcBQs9PqhXhJsXL",
+    "chain": "solana",
+    "currency": "USDC",
+    "label": "Main Wallet"
+  }'</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/wallets</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>List all wallets for the authenticated merchant.</p>
+        <h4>Response <code>200</code></h4>
+        <pre>[
+  {
+    "id": "uuid",
+    "merchant_id": "uuid",
+    "address": "8xJ4Jmp...",
+    "chain": "solana",
+    "currency": "USDC",
+    "label": "Main Wallet",
+    "active": true,
+    "created_at": "2026-06-30T00:00:11Z"
+  }
+]</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/wallets \
+  -H "Authorization: Bearer &lt;jwt_token&gt;"</pre>
+      </div>
+    </div>
+
+    <!-- Payment Endpoints -->
+    <h2 id="payments">Payments</h2>
+    <p>Payment intents represent a request for money. Create one, share the <code>checkout_url</code>, and Cobri will detect when the customer pays.</p>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method post">POST</span>
+        <span class="path">/api/v1/payments</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Create a new payment intent. The merchant specifies which wallet should receive the funds and how much.</p>
+        <h4>Request Body</h4>
+        <table>
+          <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
+          <tr><td><code>wallet_id</code></td><td>string</td><td><span class="tag required">required</span></td><td>Destination wallet ID</td></tr>
+          <tr><td><code>amount</code></td><td>number</td><td><span class="tag required">required</span></td><td>Amount to charge (&gt; 0)</td></tr>
+          <tr><td><code>currency</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Defaults to wallet currency</td></tr>
+          <tr><td><code>chain</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Defaults to wallet chain</td></tr>
+          <tr><td><code>description</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Order description (shown on checkout)</td></tr>
+          <tr><td><code>webhook_url</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>URL to notify on payment (Starter+ tier)</td></tr>
+          <tr><td><code>redirect_url</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Redirect customer after payment</td></tr>
+          <tr><td><code>customer_email</code></td><td>string</td><td><span class="tag optional">optional</span></td><td>Customer email for receipts</td></tr>
+        </table>
+        <h4>Response <code>201</code></h4>
+        <pre>{
+  "id": "uuid",
+  "amount": 25.5,
+  "currency": "USDC",
+  "chain": "solana",
+  "status": "pending",
+  "wallet_address": "8xJ4Jmp...",
+  "checkout_url": "http://localhost:8080/pay/uuid",
+  "description": "Order #123",
+  "expires_at": "2026-06-30T00:30:11Z",
+  "created_at": "2026-06-30T00:00:11Z"
+}</pre>
+        <h4>Errors</h4>
+        <table>
+          <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
+          <tr><td>402</td><td><code>monthly transaction limit reached...</code></td><td>Tier tx cap exceeded</td></tr>
+          <tr><td>402</td><td><code>multi-chain requires Business plan...</code></td><td>Chain not allowed on current tier</td></tr>
+          <tr><td>404</td><td><code>wallet not found</code></td><td>Wallet doesn't exist or not yours</td></tr>
+        </table>
+        <h4>cURL</h4>
+        <pre>curl -X POST http://localhost:8080/api/v1/payments \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer &lt;jwt_token&gt;" \
+  -d '{
+    "wallet_id": "&lt;wallet_uuid&gt;",
+    "amount": 25.50,
+    "currency": "USDC",
+    "chain": "solana",
+    "description": "Order #123"
+  }'</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/payments</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>List all payment intents for the authenticated merchant, most recent first (max 50).</p>
+        <h4>Response <code>200</code></h4>
+        <pre>[
+  {
+    "id": "uuid",
+    "merchant_id": "uuid",
+    "wallet_id": "uuid",
+    "amount": 25.5,
+    "currency": "USDC",
+    "chain": "solana",
+    "status": "pending",
+    "description": "Order #123",
+    "confirmations": 0,
+    "expires_at": "2026-06-30T00:30:11Z",
+    "created_at": "2026-06-30T00:00:11Z",
+    "updated_at": "2026-06-30T00:00:11Z"
+  }
+]</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/payments \
+  -H "Authorization: Bearer &lt;jwt_token&gt;"</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/payments/{id}</span>
+        <span class="badge auth">Auth Required</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Get a single payment intent by ID. Only the owning merchant can access it.</p>
+        <h4>Response <code>200</code></h4>
+        <pre>{
+  "id": "uuid",
+  "merchant_id": "uuid",
+  "wallet_id": "uuid",
+  "amount": 25.5,
+  "currency": "USDC",
+  "chain": "solana",
+  "status": "pending",
+  "description": "Order #123",
+  "webhook_url": "",
+  "redirect_url": "",
+  "customer_email": "",
+  "tx_hash": "",
+  "sender_address": "",
+  "confirmations": 0,
+  "expires_at": "2026-06-30T00:30:11Z",
+  "created_at": "2026-06-30T00:00:11Z",
+  "updated_at": "2026-06-30T00:00:11Z"
+}</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/payments/&lt;payment_uuid&gt; \
+  -H "Authorization: Bearer &lt;jwt_token&gt;"</pre>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="path">/api/v1/payments/public/{id}</span>
+        <span class="badge public">Public</span>
+      </div>
+      <div class="endpoint-body">
+        <p>Public endpoint — no authentication required. Returns payment details so the checkout page can display them. Only exposes safe fields (no merchant info, no webhook URL).</p>
+        <h4>Response <code>200</code></h4>
+        <pre>{
+  "id": "uuid",
+  "amount": 25.5,
+  "currency": "USDC",
+  "chain": "solana",
+  "status": "pending",
+  "wallet_address": "8xJ4Jmp...",
+  "checkout_url": "",
+  "description": "Order #123",
+  "expires_at": "2026-06-30T00:30:11Z",
+  "created_at": "2026-06-30T00:00:11Z"
+}</pre>
+        <h4>cURL</h4>
+        <pre>curl http://localhost:8080/api/v1/payments/public/&lt;payment_uuid&gt;</pre>
+      </div>
+    </div>
+
+    <!-- Webhooks -->
+    <h2 id="webhooks">Webhooks</h2>
+    <p>When a payment is detected on-chain, Cobri can notify your server via HTTP POST. Available on <strong>Starter</strong> tier and above.</p>
+    <p>To receive webhooks, include a <code class="inline">webhook_url</code> when creating a payment intent.</p>
+
+    <h3>Delivery</h3>
+    <ul>
+      <li>HTTP POST with <code class="inline">Content-Type: application/json</code></li>
+      <li>Signed with <code class="inline">X-Cobri-Signature</code> header (HMAC-SHA256 of the body using your API key)</li>
+      <li>Retries up to 5 times with exponential backoff (30s, 1m, 2m, 4m, 5m)</li>
+      <li>Expects <code class="inline">2xx</code> response to consider delivery successful</li>
+    </ul>
+
+    <h3>Payload</h3>
+    <pre>{
+  "event": "payment.confirmed",
+  "payment_id": "uuid",
+  "amount": 25.5,
+  "currency": "USDC",
+  "chain": "solana",
+  "tx_hash": "5KtPn1...",
+  "status": "confirmed",
+  "merchant_id": "uuid",
+  "timestamp": "2026-06-30T00:05:00Z"
+}</pre>
+
+    <h3>Events</h3>
+    <table>
+      <tr><th>Event</th><th>Description</th></tr>
+      <tr><td><code>payment.completed</code></td><td>Transaction detected on chain</td></tr>
+      <tr><td><code>payment.confirmed</code></td><td>Enough confirmations reached</td></tr>
+      <tr><td><code>payment.expired</code></td><td>30-minute window passed without payment</td></tr>
+      <tr><td><code>payment.failed</code></td><td>Transaction failed on chain</td></tr>
+    </table>
+
+    <h3>Signature Verification</h3>
+    <pre>// Example in Go
+func verifyWebhook(body []byte, signature, apiKey string) bool {
+  mac := hmac.New(sha256.New, []byte(apiKey))
+  mac.Write(body)
+  expected := hex.EncodeToString(mac.Sum(nil))
+  return subtle.ConstantTimeCompare([]byte(signature), []byte(expected)) == 1
+}</pre>
+
+    <h3>Headers</h3>
+    <table>
+      <tr><th>Header</th><th>Description</th></tr>
+      <tr><td><code>X-Cobri-Signature</code></td><td>HMAC-SHA256 hex-encoded signature</td></tr>
+      <tr><td><code>X-Cobri-Event</code></td><td>Event type (e.g. <code>payment.confirmed</code>)</td></tr>
+      <tr><td><code>X-Cobri-Timestamp</code></td><td>ISO 8601 UTC timestamp</td></tr>
+      <tr><td><code>User-Agent</code></td><td><code>Cobri-Webhook/1.0</code></td></tr>
+    </table>
+
+    <!-- Tiers -->
+    <h2 id="tiers">Tiers & Limits</h2>
+    <table>
+      <tr><th>Feature</th><th>Free</th><th>Starter</th><th>Business</th><th>Enterprise</th></tr>
+      <tr><td>Price</td><td>$0</td><td>$49/mo</td><td>$99/mo</td><td>$249/mo</td></tr>
+      <tr><td>Transactions/mo</td><td>5</td><td>500</td><td>5,000</td><td>Unlimited</td></tr>
+      <tr><td>Wallets</td><td>1</td><td>3</td><td>10</td><td>100</td></tr>
+      <tr><td>Webhooks</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Invoices</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Multi-chain</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td></tr>
+    </table>
+
+    <!-- Errors -->
+    <h2 id="errors">Error Handling</h2>
+    <p>All errors return a JSON body with the following structure:</p>
+    <pre>{
+  "code": 400,
+  "message": "human-readable error message",
+  "detail": "optional additional context"
+}</pre>
+    <table>
+      <tr><th>Status</th><th>Description</th></tr>
+      <tr><td>400</td><td>Bad request — invalid input or validation failure</td></tr>
+      <tr><td>401</td><td>Unauthorized — missing or invalid authentication</td></tr>
+      <tr><td>402</td><td>Payment required — tier limit reached</td></tr>
+      <tr><td>403</td><td>Forbidden — account deactivated or not your resource</td></tr>
+      <tr><td>404</td><td>Not found — resource doesn't exist</td></tr>
+      <tr><td>409</td><td>Conflict — duplicate resource (e.g. email already registered)</td></tr>
+      <tr><td>500</td><td>Internal server error — contact support</td></tr>
+    </table>
+
+    <!-- Checkout -->
+    <h2 id="checkout">Checkout Page</h2>
+    <p>The checkout page is a Vue 3 SPA served at <code class="inline">/pay/{payment_id}</code>. It is fully self-contained and requires no build step.</p>
+    <p>When a customer visits the checkout URL:</p>
+    <ol>
+      <li>The page loads and fetches payment details from <code class="inline">GET /api/v1/payments/public/{id}</code></li>
+      <li>Displays the amount, currency, blockchain, and destination wallet address</li>
+      <li>Shows a QR code for the wallet address (via QRServer API)</li>
+      <li>Provides a "Copy address" button</li>
+      <li>Starts a 30-minute countdown timer</li>
+      <li>Auto-refreshes payment status every 5 seconds</li>
+      <li>When payment is detected, updates the UI to show "Payment received!"</li>
+    </ol>
+    <p>No configuration needed — the page works out of the box with the API routes defined in <code class="inline">router.go</code>.</p>
+
+    <div style="height: 80px"></div>
+    <p style="text-align: center; color: var(--muted); font-size: 13px;">
+      Cobri — Non-custodial crypto payment gateway for LATAM
+    </p>
+  </main>
+</div>
+</body>
+</html>
