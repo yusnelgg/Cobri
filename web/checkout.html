@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay with Crypto</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f1a; color: #e0e0e0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .container {
+    width: 100%; max-width: 420px; padding: 24px;
+  }
+  .card {
+    background: #1a1a2e; border-radius: 16px; padding: 32px;
+    border: 1px solid #2a2a40; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .logo {
+    font-size: 24px; font-weight: 700; margin-bottom: 24px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .amount {
+    font-size: 48px; font-weight: 700; text-align: center; margin: 16px 0 4px;
+  }
+  .currency { text-align: center; color: #888; font-size: 14px; margin-bottom: 8px; }
+  .chain-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; background: #2a2a40; margin: 0 auto 24px;
+    text-align: center; width: fit-content;
+  }
+  .address-section {
+    background: #12121e; border-radius: 12px; padding: 16px; margin: 16px 0;
+    border: 1px solid #2a2a40;
+  }
+  .address-label { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .address {
+    font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px;
+    word-break: break-all; color: #a5b4fc; line-height: 1.5;
+  }
+  .copy-btn {
+    display: flex; align-items: center; gap: 6px; margin-top: 12px;
+    padding: 8px 16px; border: 1px solid #3b3b5c; border-radius: 8px;
+    background: transparent; color: #a5b4fc; cursor: pointer; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: #2a2a40; border-color: #6366f1; }
+  .copy-btn.copied { border-color: #22c55e; color: #22c55e; }
+  .status {
+    text-align: center; margin-top: 20px; padding: 12px;
+    border-radius: 8px; font-size: 14px;
+  }
+  .status.pending { background: #1e293b; color: #94a3b8; }
+  .status.paid { background: #052e16; color: #22c55e; }
+  .status.expired { background: #3b0a0a; color: #ef4444; }
+  .timer { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
+  .qr { text-align: center; margin: 16px 0; }
+  .qr svg { width: 160px; height: 160px; background: white; padding: 8px; border-radius: 12px; }
+  .error { color: #ef4444; text-align: center; padding: 24px; }</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="card">
+    <div class="logo">cobri</div>
+    <div v-if="error" class="error">{{ error }}</div>
+    <template v-if="!error">
+      <div class="amount">{{ formatAmount(payment.amount) }}</div>
+      <div class="currency">{{ payment.currency }} on {{ capitalize(payment.chain) }}</div>
+      <div class="chain-badge">{{ capitalize(payment.chain) }}</div>
+      <div class="address-section">
+        <div class="address-label">Send exactly to this address</div>
+        <div class="address">{{ payment.wallet_address }}</div>
+        <button class="copy-btn" @click="copyAddress" :class="{ copied: copied }">
+          <span v-if="!copied">Copy address</span>
+          <span v-else>Copied!</span>
+        </button>
+      </div>
+      <div class="qr" v-if="payment.wallet_address">
+        <img :src="'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(payment.wallet_address)"
+             alt="QR Code" />
+      </div>
+      <div class="status" :class="payment.status">{{ statusText }}</div>
+      <div class="timer" v-if="payment.status === 'pending'">
+        Expires in {{ formattedTime }}
+      </div>
+    </template>
+  </div>
+</div>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return { payment: {}, error: '', copied: false, now: Date.now(), timer: null };
+  },
+  computed: {
+    statusText() {
+      const map = { pending: 'Waiting for payment...', paid: 'Payment received!', confirmed: 'Confirmed', expired: 'Expired', failed: 'Failed' };
+      return map[this.payment.status] || this.payment.status;
+    },
+    formattedTime() {
+      const diff = new Date(this.payment.expires_at) - this.now;
+      if (diff <= 0) return 'Expired';
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+  },
+  methods: {
+    formatAmount(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 }); },
+    capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); },
+    async copyAddress() {
+      try {
+        await navigator.clipboard.writeText(this.payment.wallet_address);
+        this.copied = true;
+        setTimeout(() => this.copied = false, 2000);
+      } catch { }
+    },
+    async fetchPayment() {
+      try {
+        const path = window.location.pathname;
+        const id = path.split('/').pop();
+        const res = await fetch(`/api/v1/payments/public/${id}`);
+        if (!res.ok) { this.error = 'Payment not found'; return; }
+        this.payment = await res.json();
+        this.now = Date.now();
+      } catch { this.error = 'Could not load payment'; }
+    }
+  },
+  mounted() {
+    this.fetchPayment();
+    setInterval(() => { this.now = Date.now(); }, 1000);
+    setInterval(() => { this.fetchPayment(); }, 5000);
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

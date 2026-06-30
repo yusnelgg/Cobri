@@ -1,0 +1,91 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cobri
+      POSTGRES_PASSWORD: cobri
+      POSTGRES_DB: cobri
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  nats:
+    image: nats:2-alpine
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: ["-js"]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ENVIRONMENT: development
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: 8080
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: cobri
+      DB_PASSWORD: cobri
+      DB_NAME: cobri
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: dev-secret-do-not-use-in-production
+    depends_on:
+      - postgres
+      - redis
+      - nats
+
+  listener:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["./listener"]
+    environment:
+      ENVIRONMENT: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: cobri
+      DB_PASSWORD: cobri
+      DB_NAME: cobri
+      DB_SSLMODE: disable
+      NATS_URL: nats://nats:4222
+      SOLANA_RPC_URL: https://api.mainnet-beta.solana.com
+    depends_on:
+      - postgres
+      - nats
+
+  webhook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["./webhook"]
+    environment:
+      ENVIRONMENT: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: cobri
+      DB_PASSWORD: cobri
+      DB_NAME: cobri
+      DB_SSLMODE: disable
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - postgres
+      - nats
+
+volumes:
+  pgdata:
