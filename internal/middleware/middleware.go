@@ -13,10 +13,9 @@ import (
 type contextKey string
 
 const (
-	MerchantIDKey contextKey = "merchant_id"
-	MerchantTierKey contextKey = "merchant_tier"
+	MerchantIDKey    contextKey = "merchant_id"
 	MerchantEmailKey contextKey = "merchant_email"
-	APIKeyKey       contextKey = "api_key"
+	APIKeyKey        contextKey = "api_key"
 )
 
 func Logger(next http.Handler) http.Handler {
@@ -78,7 +77,6 @@ func AuthRequired(authSvc *auth.Service) func(http.Handler) http.Handler {
 			}
 
 			ctx := context.WithValue(r.Context(), MerchantIDKey, claims.MerchantID)
-			ctx = context.WithValue(ctx, MerchantTierKey, claims.Tier)
 			ctx = context.WithValue(ctx, MerchantEmailKey, claims.Email)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
@@ -103,13 +101,6 @@ func APIKeyRequired(next http.Handler) http.Handler {
 
 func GetMerchantID(ctx context.Context) string {
 	if v, ok := ctx.Value(MerchantIDKey).(string); ok {
-		return v
-	}
-	return ""
-}
-
-func GetMerchantTier(ctx context.Context) string {
-	if v, ok := ctx.Value(MerchantTierKey).(string); ok {
 		return v
 	}
 	return ""

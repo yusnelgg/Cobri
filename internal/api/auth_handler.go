@@ -46,7 +46,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, err := h.auth.GenerateAccessToken(merchant.ID, merchant.Email, merchant.Tier)
+	accessToken, err := h.auth.GenerateAccessToken(merchant.ID, merchant.Email)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "failed to generate token")
 		return
@@ -84,7 +84,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, err := h.auth.GenerateAccessToken(merchant.ID, merchant.Email, merchant.Tier)
+	accessToken, err := h.auth.GenerateAccessToken(merchant.ID, merchant.Email)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, "failed to generate token")
 		return

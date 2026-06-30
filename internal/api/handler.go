@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"time"
 
 	"github.com/cobri/cobri/internal/auth"
 	"github.com/cobri/cobri/internal/db"
@@ -17,12 +16,10 @@ type DBInterface interface {
 	GetMerchantByEmail(ctx context.Context, email string) (*models.Merchant, error)
 	GetMerchantByID(ctx context.Context, id string) (*models.Merchant, error)
 	GetMerchantByAPIKey(ctx context.Context, apiKey string) (*models.Merchant, error)
-	GetMerchantTxCount(ctx context.Context, id string, since time.Time) (int, error)
 
 	CreateWallet(ctx context.Context, merchantID, address, chain, currency, label string) (*models.Wallet, error)
 	GetWalletsByMerchant(ctx context.Context, merchantID string) ([]models.Wallet, error)
 	GetWalletByID(ctx context.Context, id string) (*models.Wallet, error)
-	GetWalletCount(ctx context.Context, merchantID string) (int, error)
 
 	CreatePayment(ctx context.Context, p *models.PaymentIntent) (*models.PaymentIntent, error)
 	GetPaymentByID(ctx context.Context, id string) (*models.PaymentIntent, error)

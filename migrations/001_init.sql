@@ -1,8 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
-CREATE TYPE merchant_tier AS ENUM ('free', 'starter', 'business', 'enterprise');
 CREATE TYPE payment_status AS ENUM ('pending', 'paid', 'confirmed', 'expired', 'failed');
-CREATE TYPE chain_type AS ENUM ('solana', 'polygon', 'bsc', 'ethereum', 'bitcoin', 'tron', 'base');
+CREATE TYPE chain_type AS ENUM ('solana', 'polygon', 'bsc', 'ethereum', 'base', 'tron');
 CREATE TYPE event_type AS ENUM ('payment.pending', 'payment.completed', 'payment.confirmed', 'payment.expired', 'payment.failed');
 
 CREATE TABLE merchants (
@@ -11,7 +10,6 @@ CREATE TABLE merchants (
     name VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     api_key VARCHAR(255) UNIQUE NOT NULL,
-    tier merchant_tier NOT NULL DEFAULT 'free',
     active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

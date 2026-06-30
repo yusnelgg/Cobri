@@ -89,11 +89,4 @@ func (db *DB) GetMerchantWalletsForChain(ctx context.Context, chain string) ([]m
 	return wallets, nil
 }
 
-func (db *DB) GetWalletCount(ctx context.Context, merchantID string) (int, error) {
-	var count int
-	err := db.Pool.QueryRow(ctx,
-		`SELECT COUNT(*) FROM wallets WHERE merchant_id = $1 AND active = true`,
-		merchantID,
-	).Scan(&count)
-	return count, err
-}
+

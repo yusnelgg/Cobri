@@ -112,7 +112,6 @@
       <a href="#payments">Payments</a>
       <div class="label">Guides</div>
       <a href="#webhooks">Webhooks</a>
-      <a href="#tiers">Tiers & Limits</a>
       <a href="#errors">Error Handling</a>
       <a href="#checkout">Checkout Page</a>
     </nav>
@@ -224,7 +223,7 @@ go run ./cmd/api</pre>
         <span class="badge public">Public</span>
       </div>
       <div class="endpoint-body">
-        <p>Create a new merchant account. Starts on the <strong>Free</strong> tier (5 transactions, 1 wallet).</p>
+        <p>Create a new merchant account.</p>
         <h4>Request Body</h4>
         <table>
           <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
@@ -331,7 +330,7 @@ go run ./cmd/api</pre>
         <span class="badge auth">Auth Required</span>
       </div>
       <div class="endpoint-body">
-        <p>Register a new wallet address. Tier limits apply (see <a href="#tiers">Tiers & Limits</a>).</p>
+        <p>Register a new wallet address to receive payments.</p>
         <h4>Request Body</h4>
         <table>
           <tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr>
@@ -354,7 +353,6 @@ go run ./cmd/api</pre>
         <h4>Errors</h4>
         <table>
           <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
-          <tr><td>402</td><td><code>wallet limit reached...</code></td><td>Tier wallet cap exceeded</td></tr>
           <tr><td>400</td><td><code>invalid chain</code></td><td>Unsupported blockchain</td></tr>
           <tr><td>400</td><td><code>invalid currency</code></td><td>Unsupported currency</td></tr>
         </table>
@@ -438,8 +436,6 @@ go run ./cmd/api</pre>
         <h4>Errors</h4>
         <table>
           <tr><th>Status</th><th>Message</th><th>Cause</th></tr>
-          <tr><td>402</td><td><code>monthly transaction limit reached...</code></td><td>Tier tx cap exceeded</td></tr>
-          <tr><td>402</td><td><code>multi-chain requires Business plan...</code></td><td>Chain not allowed on current tier</td></tr>
           <tr><td>404</td><td><code>wallet not found</code></td><td>Wallet doesn't exist or not yours</td></tr>
         </table>
         <h4>cURL</h4>
@@ -549,8 +545,7 @@ go run ./cmd/api</pre>
 
     <!-- Webhooks -->
     <h2 id="webhooks">Webhooks</h2>
-    <p>When a payment is detected on-chain, Cobri can notify your server via HTTP POST. Available on <strong>Starter</strong> tier and above.</p>
-    <p>To receive webhooks, include a <code class="inline">webhook_url</code> when creating a payment intent.</p>
+    <p>When a payment is detected on-chain, Cobri can notify your server via HTTP POST. Include a <code class="inline">webhook_url</code> when creating a payment intent.</p>
 
     <h3>Delivery</h3>
     <ul>
@@ -600,18 +595,6 @@ func verifyWebhook(body []byte, signature, apiKey string) bool {
       <tr><td><code>User-Agent</code></td><td><code>Cobri-Webhook/1.0</code></td></tr>
     </table>
 
-    <!-- Tiers -->
-    <h2 id="tiers">Tiers & Limits</h2>
-    <table>
-      <tr><th>Feature</th><th>Free</th><th>Starter</th><th>Business</th><th>Enterprise</th></tr>
-      <tr><td>Price</td><td>$0</td><td>$49/mo</td><td>$99/mo</td><td>$249/mo</td></tr>
-      <tr><td>Transactions/mo</td><td>5</td><td>500</td><td>5,000</td><td>Unlimited</td></tr>
-      <tr><td>Wallets</td><td>1</td><td>3</td><td>10</td><td>100</td></tr>
-      <tr><td>Webhooks</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
-      <tr><td>Invoices</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
-      <tr><td>Multi-chain</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td></tr>
-    </table>
-
     <!-- Errors -->
     <h2 id="errors">Error Handling</h2>
     <p>All errors return a JSON body with the following structure:</p>
@@ -624,7 +607,6 @@ func verifyWebhook(body []byte, signature, apiKey string) bool {
       <tr><th>Status</th><th>Description</th></tr>
       <tr><td>400</td><td>Bad request — invalid input or validation failure</td></tr>
       <tr><td>401</td><td>Unauthorized — missing or invalid authentication</td></tr>
-      <tr><td>402</td><td>Payment required — tier limit reached</td></tr>
       <tr><td>403</td><td>Forbidden — account deactivated or not your resource</td></tr>
       <tr><td>404</td><td>Not found — resource doesn't exist</td></tr>
       <tr><td>409</td><td>Conflict — duplicate resource (e.g. email already registered)</td></tr>

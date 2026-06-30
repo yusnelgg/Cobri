@@ -24,7 +24,6 @@ func New(secret string, accessTTL time.Duration) *Service {
 type Claims struct {
 	MerchantID string `json:"merchant_id"`
 	Email      string `json:"email"`
-	Tier       string `json:"tier"`
 	jwt.RegisteredClaims
 }
 
@@ -37,12 +36,11 @@ func (s *Service) VerifyPassword(password, hash string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 }
 
-func (s *Service) GenerateAccessToken(merchantID, email, tier string) (string, error) {
+func (s *Service) GenerateAccessToken(merchantID, email string) (string, error) {
 	now := time.Now().UTC()
 	claims := Claims{
 		MerchantID: merchantID,
 		Email:      email,
-		Tier:       tier,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        uuid.New().String(),
 			Subject:   merchantID,

@@ -13,12 +13,6 @@ import (
 
 func (h *Handler) CreatePayment(w http.ResponseWriter, r *http.Request) {
 	merchantID := middleware.GetMerchantID(r.Context())
-	tier := models.MerchantTier(middleware.GetMerchantTier(r.Context()))
-
-	limits, ok := models.TierLimitsMap[tier]
-	if !ok {
-		limits = models.TierLimitsMap[models.TierFree]
-	}
 
 	var req models.CreatePaymentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -35,25 +29,9 @@ func (h *Handler) CreatePayment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	count, err := h.db.GetMerchantTxCount(r.Context(), merchantID, time.Now().AddDate(0, -1, 0))
-	if err != nil {
-		respondError(w, http.StatusInternalServerError, "database error")
-		return
-	}
-	if limits.MaxTransactions > 0 && count >= limits.MaxTransactions {
-		respondError(w, http.StatusPaymentRequired,
-			fmt.Sprintf("monthly transaction limit reached (%d). Upgrade your plan.", limits.MaxTransactions))
-		return
-	}
-
 	wallet, err := h.db.GetWalletByID(r.Context(), req.WalletID)
 	if err != nil || wallet == nil || wallet.MerchantID != merchantID {
 		respondError(w, http.StatusNotFound, "wallet not found")
-		return
-	}
-
-	if !limits.MultiChain && wallet.Chain != string(models.ChainSolana) {
-		respondError(w, http.StatusPaymentRequired, "multi-chain requires Business plan or higher")
 		return
 	}
 

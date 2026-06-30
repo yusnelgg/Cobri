@@ -34,10 +34,6 @@ func (m *mockDBAuth) GetMerchantByAPIKey(ctx context.Context, apiKey string) (*m
 	return nil, nil
 }
 
-func (m *mockDBAuth) GetMerchantTxCount(ctx context.Context, id string, since time.Time) (int, error) {
-	return 0, nil
-}
-
 func (m *mockDBAuth) CreateWallet(ctx context.Context, merchantID, address, chain, currency, label string) (*models.Wallet, error) {
 	return nil, nil
 }
@@ -48,10 +44,6 @@ func (m *mockDBAuth) GetWalletsByMerchant(ctx context.Context, merchantID string
 
 func (m *mockDBAuth) GetWalletByID(ctx context.Context, id string) (*models.Wallet, error) {
 	return nil, nil
-}
-
-func (m *mockDBAuth) GetWalletCount(ctx context.Context, merchantID string) (int, error) {
-	return 0, nil
 }
 
 func (m *mockDBAuth) CreatePayment(ctx context.Context, p *models.PaymentIntent) (*models.PaymentIntent, error) {
@@ -72,10 +64,9 @@ func TestRegister(t *testing.T) {
 		getByEmailFn: func(ctx context.Context, email string) (*models.Merchant, error) { return nil, nil },
 		createMerchantFn: func(ctx context.Context, email, name, hash string) (*models.Merchant, error) {
 			return &models.Merchant{
-				ID:    "merchant-1",
-				Email: email,
-				Name:  name,
-				Tier:  "free",
+				ID:     "merchant-1",
+				Email:  email,
+				Name:   name,
 				APIKey: "api-key-1",
 			}, nil
 		},

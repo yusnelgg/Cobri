@@ -28,7 +28,7 @@ func TestHashAndVerifyPassword(t *testing.T) {
 func TestGenerateAccessToken(t *testing.T) {
 	svc := New("test-secret-key", 15*time.Minute)
 
-	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com", "free")
+	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com")
 	if err != nil {
 		t.Fatalf("GenerateAccessToken failed: %v", err)
 	}
@@ -40,7 +40,7 @@ func TestGenerateAccessToken(t *testing.T) {
 func TestValidateAccessToken(t *testing.T) {
 	svc := New("test-secret-key", 15*time.Minute)
 
-	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com", "free")
+	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com")
 	if err != nil {
 		t.Fatalf("GenerateAccessToken failed: %v", err)
 	}
@@ -56,9 +56,7 @@ func TestValidateAccessToken(t *testing.T) {
 	if claims.Email != "test@example.com" {
 		t.Errorf("expected email 'test@example.com', got '%s'", claims.Email)
 	}
-	if claims.Tier != "free" {
-		t.Errorf("expected tier 'free', got '%s'", claims.Tier)
-	}
+
 }
 
 func TestValidateAccessTokenInvalid(t *testing.T) {
@@ -74,7 +72,7 @@ func TestValidateAccessTokenWrongSecret(t *testing.T) {
 	svc1 := New("secret-one", 15*time.Minute)
 	svc2 := New("secret-two", 15*time.Minute)
 
-	token, err := svc1.GenerateAccessToken("merchant-1", "test@example.com", "free")
+	token, err := svc1.GenerateAccessToken("merchant-1", "test@example.com")
 	if err != nil {
 		t.Fatalf("GenerateAccessToken failed: %v", err)
 	}
@@ -88,7 +86,7 @@ func TestValidateAccessTokenWrongSecret(t *testing.T) {
 func TestValidateAccessTokenExpired(t *testing.T) {
 	svc := New("test-secret-key", -1*time.Minute)
 
-	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com", "free")
+	token, err := svc.GenerateAccessToken("merchant-1", "test@example.com")
 	if err != nil {
 		t.Fatalf("GenerateAccessToken failed: %v", err)
 	}

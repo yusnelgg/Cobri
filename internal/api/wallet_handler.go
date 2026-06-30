@@ -17,24 +17,6 @@ type createWalletRequest struct {
 
 func (h *Handler) CreateWallet(w http.ResponseWriter, r *http.Request) {
 	merchantID := middleware.GetMerchantID(r.Context())
-	tier := models.MerchantTier(middleware.GetMerchantTier(r.Context()))
-
-	limits, ok := models.TierLimitsMap[tier]
-	if !ok {
-		limits = models.TierLimitsMap[models.TierFree]
-	}
-
-	count, err := h.db.GetWalletCount(r.Context(), merchantID)
-	if err != nil {
-		respondError(w, http.StatusInternalServerError, "database error")
-		return
-	}
-
-	if limits.MaxWallets > 0 && count >= limits.MaxWallets {
-		respondError(w, http.StatusPaymentRequired,
-			"wallet limit reached for your plan. Upgrade to add more wallets.")
-		return
-	}
 
 	var req createWalletRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

@@ -25,21 +25,6 @@ func TestGetMerchantIDEmpty(t *testing.T) {
 	}
 }
 
-func TestGetMerchantTier(t *testing.T) {
-	ctx := context.WithValue(context.Background(), MerchantTierKey, "business")
-	tier := GetMerchantTier(ctx)
-	if tier != "business" {
-		t.Errorf("expected 'business', got '%s'", tier)
-	}
-}
-
-func TestGetMerchantTierEmpty(t *testing.T) {
-	tier := GetMerchantTier(context.Background())
-	if tier != "" {
-		t.Errorf("expected empty, got '%s'", tier)
-	}
-}
-
 func TestGetAPIKey(t *testing.T) {
 	ctx := context.WithValue(context.Background(), APIKeyKey, "key-abc-123")
 	key := GetAPIKey(ctx)
@@ -134,7 +119,7 @@ func TestAuthRequired(t *testing.T) {
 	})
 
 	t.Run("valid token", func(t *testing.T) {
-		token, err := authSvc.GenerateAccessToken("merchant-1", "test@test.com", "free")
+		token, err := authSvc.GenerateAccessToken("merchant-1", "test@test.com")
 		if err != nil {
 			t.Fatalf("failed to generate token: %v", err)
 		}

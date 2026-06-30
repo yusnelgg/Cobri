@@ -8,20 +8,10 @@ type Merchant struct {
 	Name      string    `json:"name" db:"name"`
 	Password  string    `json:"-" db:"password_hash"`
 	APIKey    string    `json:"api_key,omitempty" db:"api_key"`
-	Tier      string    `json:"tier" db:"tier"`
 	Active    bool      `json:"active" db:"active"`
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
 }
-
-type MerchantTier string
-
-const (
-	TierFree     MerchantTier = "free"
-	TierStarter  MerchantTier = "starter"
-	TierBusiness MerchantTier = "business"
-	TierEnterprise MerchantTier = "enterprise"
-)
 
 type Wallet struct {
 	ID         string    `json:"id" db:"id"`
@@ -124,44 +114,7 @@ const (
 	EventPaymentFailed    EventType = "payment.failed"
 )
 
-type TierLimits struct {
-	MaxTransactions int
-	MaxWallets      int
-	Webhooks        bool
-	Invoices        bool
-	MultiChain      bool
-}
 
-var TierLimitsMap = map[MerchantTier]TierLimits{
-	TierFree: {
-		MaxTransactions: 5,
-		MaxWallets:      1,
-		Webhooks:        false,
-		Invoices:        false,
-		MultiChain:      false,
-	},
-	TierStarter: {
-		MaxTransactions: 500,
-		MaxWallets:      3,
-		Webhooks:        true,
-		Invoices:        true,
-		MultiChain:      false,
-	},
-	TierBusiness: {
-		MaxTransactions: 5000,
-		MaxWallets:      10,
-		Webhooks:        true,
-		Invoices:        true,
-		MultiChain:      true,
-	},
-	TierEnterprise: {
-		MaxTransactions: -1,
-		MaxWallets:      100,
-		Webhooks:        true,
-		Invoices:        true,
-		MultiChain:      true,
-	},
-}
 
 type AuthRequest struct {
 	Email    string `json:"email"`
